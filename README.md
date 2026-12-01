@@ -45,6 +45,11 @@ Each successful response is a JSON array of tasks with `id`, `title`, and `compl
 | `GET /tasks?page=4&size=50` | HTTP 200 with `[]` |
 | `GET /tasks?page=0`, `GET /tasks?size=0`, or `GET /tasks?size=101` | HTTP 422 |
 
+## GitHub Actions
+
+The [Lab 05 workflow](.github/workflows/lab05.yml) runs the same three quality gates on pushes to `lab05-pagination`.
+The pull request links the starter and final workflow runs.
+
 ## GitLab evidence planning
 
 To capture the initial red pipeline, push the unmodified starter to your own feature branch **before fixing code**; the branch pipeline is expected to fail. Then repair the code and CI configuration and push again to capture the green pipeline. Open the unmerged MR after the fixes. GitLab must be configured to run pipelines for branch pushes. Because stages run sequentially, lint failures can prevent test/security jobs from running in the initial pipeline.
