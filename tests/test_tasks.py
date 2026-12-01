@@ -43,6 +43,13 @@ def test_page_beyond_tasks_returns_empty_list():
     assert response.json() == []
 
 
+@pytest.mark.parametrize("size", [1, 100])
+def test_valid_size_boundaries_are_inclusive(size: int):
+    response = client.get("/tasks", params={"size": size})
+    assert response.status_code == 200
+    assert ids(response) == list(range(1, size + 1))
+
+
 def test_page_zero_rejected():
     response = client.get("/tasks?page=0")
     assert response.status_code == 422
