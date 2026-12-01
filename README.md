@@ -1,6 +1,6 @@
-# Lab 05 student starter: Tasks API
+# Lab 05 Tasks API
 
-This repository contains intentionally defective code. **Do not submit the initial code as your solution.**
+The Tasks API serves a paginated list of sample tasks for the Chapter 5 code review lab.
 
 ## Before class (environment prerequisites)
 
@@ -15,10 +15,11 @@ python3.11 -m venv .venv
 # macOS/Linux: source .venv/bin/activate
 # Windows PowerShell: .venv\Scripts\Activate.ps1
 python -m pip install -r requirements-dev.txt
-pytest -q
 ruff check .
 ruff format --check .
 mypy src/ --strict
+pytest -q --cov=src --cov-fail-under=80
+bandit -r src/ -ll
 ```
 
 To run the API locally:
@@ -28,16 +29,21 @@ uvicorn tasks_api.app:app --app-dir src --reload
 # browse http://127.0.0.1:8000/docs
 ```
 
-## Required changes
+## Pagination behavior
 
-1. Make `GET /tasks` paginate with page=1, size=50 by default.
-2. Validate page>=1 and 1<=size<=100, returning HTTP 422 otherwise.
-3. Return the correct list for page=3&size=50 (IDs 101-120) and [] for out-of-range pages.
-4. Add **at least four meaningful test assertions** covering positive and invalid cases.
-5. Pass Ruff, mypy --strict, and tests; do not mask failures.
-6. Complete the three-stage GitLab CI pipeline with coverage>=80% and a medium+ Bandit security gate.
-7. Open your own unmerged MR with What, Why and How to test. Complete REVIEW_RECORD.md, your own tagged review findings, and AI review comparison.
-8. Analyze the fictional unsafe AI proposal in incident/. Do not apply it.
+`GET /tasks` accepts integer query parameters `page` and `size`.
+`page` defaults to 1 and must be at least 1.
+`size` defaults to 50 and can be any integer from 1 through 100.
+Each successful response is a JSON array of tasks with `id`, `title`, and `completed` fields.
+
+| Request | Expected result |
+|---|---|
+| `GET /tasks` | HTTP 200 with IDs 1–50 |
+| `GET /tasks?page=1&size=20` | HTTP 200 with IDs 1–20 |
+| `GET /tasks?page=2&size=20` | HTTP 200 with IDs 21–40 |
+| `GET /tasks?page=3&size=50` | HTTP 200 with IDs 101–120 |
+| `GET /tasks?page=4&size=50` | HTTP 200 with `[]` |
+| `GET /tasks?page=0`, `GET /tasks?size=0`, or `GET /tasks?size=101` | HTTP 422 |
 
 ## GitLab evidence planning
 
